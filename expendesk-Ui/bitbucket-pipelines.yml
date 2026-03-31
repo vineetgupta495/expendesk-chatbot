@@ -1,0 +1,23 @@
+image: node:18
+
+pipelines:
+  branches:
+    develop:
+      - step:
+          name: Build and Package Frontend
+          size: 2x
+          caches:
+            - node
+          script:
+            # Build the app outside Docker
+            - npm install --no-audit --no-fund
+            - npm run build
+            
+            # Install Docker and build image
+            - apt-get update && apt-get install -y docker.io
+            - docker build -t expendesk-frontend:latest .
+            - docker save expendesk-frontend:latest > expendesk-frontend.tar
+          services:
+            - docker
+          artifacts:
+            - expendesk-frontend.tar
